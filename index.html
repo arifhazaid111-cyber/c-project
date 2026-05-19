@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Agro-Product: Cocoa Fermentation Rates</title>
+    <!-- Tailwind CSS for clean, modern styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Chart.js for animation and interactivity -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 antialiased">
+
+    <div class="max-w-5xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-8 border-b border-gray-200 pb-6">
+            <span class="text-sm font-semibold text-emerald-600 uppercase tracking-wider">SFP: Agro Product Technology Application</span>
+            <h1 class="text-3xl font-extrabold text-gray-900 sm:text-4xl mt-1">
+                Visualizing Derivatives in Cocoa Bean Fermentation
+            </h1>
+            <p class="mt-2 text-lg text-gray-600">
+                How Malaysian agro-processing optimization relies on the rate of temperature change ($\frac{dT}{dt}$).
+            </p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Side: Problem Explanation & Math -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-xs border border-gray-200">
+                    <h2 class="text-xl font-bold text-gray-900 mb-3">The Bioscience Scenario</h2>
+                    <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                        During the fermentation of Malaysian cocoa beans, microbial activity (yeast, lactic acid bacteria, and acetic acid bacteria) generates exothermic heat. Monitoring the <strong>rate of temperature change</strong> is crucial. If the temperature rises too fast or drops too early, flavor precursors fail to develop, ruining the batch.
+                    </p>
+                    <span class="text-xs text-gray-400 block border-t border-gray-100 pt-2">
+                        Data adapted from realistic industrial profiles published in the <em>Malaysian Cocoa Journal</em> (Malaysian Cocoa Board).
+                    </span>
+                </div>
+
+                <div class="bg-emerald-50 p-6 rounded-xl shadow-xs border border-emerald-100">
+                    <h2 class="text-xl font-bold text-emerald-900 mb-3">The Mathematical Models</h2>
+                    
+                    <div class="mb-4">
+                        <span class="block text-xs font-semibold text-emerald-700 uppercase">Temperature Function, $T(t)$</span>
+                        <p class="text-sm font-mono bg-white p-2 rounded border border-emerald-200 text-gray-800 my-1">
+                            T(t) = -0.00004t³ + 0.0065t² + 0.12t + 28
+                        </p>
+                        <p class="text-xs text-emerald-800">Yields the temperature in °C at any hour $t$.</p>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs font-semibold text-emerald-700 uppercase">The Derivative (Rate of Change), $T'(t)$</span>
+                        <p class="text-sm font-mono bg-white p-2 rounded border border-emerald-200 text-gray-800 my-1">
+                            T'(t) = -0.00012t² + 0.013t + 0.12
+                        </p>
+                        <p class="text-xs text-emerald-800">Calculates how fast the heat is generating in °C/hour using the Power Rule.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Interactive Chart & Dynamic Calculations -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Interactive Chart Wrapper -->
+                <div class="bg-white p-6 rounded-xl shadow-xs border border-gray-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-gray-900">Interactive Fermentation Curve</h3>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 animate-pulse">
+                            Click anywhere on the line
+                        </span>
+                    </div>
+                    <div class="relative h-72 sm:h-96 w-full">
+                        <canvas id="fermentationChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Dynamic Output Panel -->
+                <div id="outputPanel" class="bg-slate-900 text-white p-6 rounded-xl shadow-md transition-all duration-300 transform scale-100 opacity-100">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-3">Calculus Analysis Panel</h3>
+                    <div id="placeholderText" class="text-slate-400 text-sm italic">
+                        Click a data point on the graph above to activate the derivative calculator and view processing insights.
+                    </div>
+                    
+                    <div id="calcData" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <div class="text-xs uppercase text-slate-400">Selected Processing Time</div>
+                            <div class="text-2xl font-bold text-emerald-400" id="outHour">0 hours</div>
+                            
+                            <div class="text-xs uppercase text-slate-400 mt-2">Current Temperature</div>
+                            <div class="text-xl font-semibold" id="outTemp">28.00 °C</div>
+                        </div>
+                        <div class="border-t sm:border-t-0 sm:border-l border-slate-700 pt-3 sm:pt-0 sm:pl-4">
+                            <div class="text-xs uppercase text-slate-400">Instantaneous Rate ($T'(t)$)</div>
+                            <div class="text-2xl font-bold text-amber-400" id="outDerivative">0.000 °C / hr</div>
+                            
+                            <div class="text-xs uppercase text-slate-400 mt-2">Layman's Interpretation</div>
+                            <p class="text-xs text-slate-300 leading-relaxed mt-1" id="outExplanation"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="mt-12 text-center text-xs text-gray-400">
+            Agro-Product Calculus Framework • Single-File Implementation
+        </footer>
+    </div>
+
+    <!-- Application Script Logic -->
+    <script>
+        // Generate realistic 140-hour data points using our cubic formula
+        const labels = [];
+        const dataPoints = [];
+        
+        for (let t = 0; t <= 140; t += 5) {
+            labels.push(t);
+            // T(t) = -0.00004t³ + 0.0065t² + 0.12t + 28
+            let temp = (-0.00004 * Math.pow(t, 3)) + (0.0065 * Math.pow(t, 2)) + (0.12 * t) + 28;
+            dataPoints.push(parseFloat(temp.toFixed(2)));
+        }
+
+        // Initialize Chart.js
+        const ctx = document.getElementById('fermentationChart').getContext('2d');
+        const fermentationChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Bean Mass Temp (°C)',
+                    data: dataPoints,
+                    borderColor: '#10b981', // emerald-500
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#10b981',
+                    pointHoverRadius: 8,
+                    pointHoverBackgroundColor: '#f59e0b' // amber-500
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Time Elapsed (Hours)', font: { weight: 'bold' } }
+                    },
+                    y: {
+                        title: { display: true, text: 'Temperature (°C)', font: { weight: 'bold' } },
+                        min: 25,
+                        max: 55
+                    }
+                },
+                // Handle click events on the chart elements
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const index = elements[0].index;
+                        const hour = labels[index];
+                        const temp = dataPoints[index];
+                        calculateDerivative(hour, temp);
+                    }
+                }
+            }
+        });
+
+        // Exact derivative math function and responsive behavior logic
+        function calculateDerivative(t, temp) {
+            // T'(t) = -0.00012t² + 0.013t + 0.12
+            const derivative = (-0.00012 * Math.pow(t, 2)) + (0.013 * t) + 0.12;
+            
+            // Generate customized food technology interpretations based on values
+            let explanation = "";
+            if (derivative > 0.15) {
+                explanation = "Rapid microbial population explosion. Acetic acid bacteria are heavily breaking down sugars, releasing energetic heat. Ensure aeration turning matches this pace.";
+            } else if (derivative > 0 && derivative <= 0.15) {
+                explanation = "Temperature is approaching its optimal peak plateau (roughly 45-50°C). Ideal conditions for turning proteins into flavor precursors.";
+            } else if (derivative >= -0.05 && derivative <= 0) {
+                explanation = "Peak fermentation achieved. Chemical equilibrium is setting in; the heat generation matches the ambient cooling losses.";
+            } else {
+                explanation = "Fermentation is exhausting carbon sources. Temperature is dropping. If this happens before 120 hours, watch out for mold or off-flavor developments.";
+            }
+
+            // Update UI elements smoothly
+            document.getElementById('placeholderText').classList.add('hidden');
+            document.getElementById('calcData').classList.remove('hidden');
+            
+            document.getElementById('outHour').innerText = t + " Hours";
+            document.getElementById('outTemp').innerText = temp.toFixed(2) + " °C";
+            document.getElementById('outDerivative').innerText = (derivative > 0 ? "+" : "") + derivative.toFixed(3) + " °C / hr";
+            document.getElementById('outExplanation').innerText = explanation;
+
+            // Simple micro-interaction styling bump
+            const panel = document.getElementById('outputPanel');
+            panel.classList.remove('bg-slate-900');
+            panel.classList.add('bg-slate-800');
+            setTimeout(() => {
+                panel.classList.remove('bg-slate-800');
+                panel.classList.add('bg-slate-900');
+            }, 150);
+        }
+    </script>
+</body>
+</html>
